@@ -8,7 +8,8 @@ Built for the [Burn The Chat](https://www.burnthechat.com) buildathon (Applicati
 
 | | |
 |---|---|
-| **Live app** | https://dropboard-inky.vercel.app |
+| **Landing** | https://dropboard-inky.vercel.app |
+| **Live app** | https://dropboard-inky.vercel.app/app |
 | **Demo video** (79s) | https://youtu.be/SoQI04T5XME |
 | **Buildathon entry** | [burnthechat.com leaderboard](https://www.burnthechat.com/leaderboard/?project=cf9ca0bf-f894-433e-8791-234281cf09fd) |
 | **Announcement post** | [x.com/aviehub](https://x.com/aviehub/status/2134287676413288846) |
@@ -64,7 +65,7 @@ Official documents tell you what a campaign *claims*. The crowd tells you what i
 
 No setup needed — the app is live:
 
-1. Open **https://dropboard-inky.vercel.app**
+1. Open **https://dropboard-inky.vercel.app/app**
 2. Ask: ***"what's actually free this week?"*** — watch the scan run (45+ campaigns across Binance/Bitget/KuCoin) and the answer build itself as verdict cards, not text
 3. Tap any **proof panel** — the exact sentence from the official post, verbatim. That's the feature: check the AI in one tap
 4. Then ask: ***"check the Word of the Day campaign — is it genuinely free?"*** — a `do-it` verdict with crowd signal via Monid and a checklist you can actually check off
