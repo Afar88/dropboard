@@ -4,8 +4,12 @@ const FREE = ["free", "airdrop", "quiz", "learn", "wotd", "word of the day", "ch
 const CHEAP = ["deposit", "stake", "subscribe", "savings", "earn", "hold"];
 const PAID = ["trade", "trading volume", "net purchase", "buy", "competition", "tournament", "volume"];
 
+const MAINTENANCE = /resum(e|ing|es)|suspend(ing|s)? .*(deposit|withdrawal)|(deposit|withdrawal).*service|will launch.*(perpetual|contract|futures)|delist/i;
+
 export function classify(title: string): Campaign["keywordHint"] {
   const t = title.toLowerCase();
+  // Network maintenance notices are not campaigns at all — they only keyword-hit by accident.
+  if (MAINTENANCE.test(title)) return "OTHER";
   if (PAID.some((k) => t.includes(k))) return "PAID";
   if (CHEAP.some((k) => t.includes(k))) return "CHEAP";
   if (FREE.some((k) => t.includes(k))) return "FREE";

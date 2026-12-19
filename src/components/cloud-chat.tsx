@@ -74,7 +74,7 @@ export default function CloudChat() {
         />
         <AgentInterface.Welcome
           image={<WelcomeMascot />}
-          title="What's on your mind today?"
+          title="Which airdrops are actually free? Ask."
           starterVariant="card"
           glowAnimation
         />

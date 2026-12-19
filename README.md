@@ -1,135 +1,66 @@
-This is an [OpenUI](https://openui.com) Cloud project bootstrapped with [`openui-cli`](https://openui.com/docs/chat/quick-start).
+# Dropboard
 
-## OpenUI: guide for coding agents
+**Airdrop intelligence, rendered as UI — never a wall of text.**
 
-This project is built with [OpenUI](https://www.openui.com). Before changing it, read [AGENTS.md](AGENTS.md), the OpenUI guide for coding agents.
+Crypto exchanges bury genuinely-free campaigns under trading-volume traps, deposit requirements, and fine print. Dropboard reads the official announcements so you don't have to — and instead of *telling* you the answer in paragraphs, it **renders the answer as an interface**: verdict cards you tap, proof you can check in one click, countdowns that tick, checklists you actually check off.
 
-No key in `.env` yet? Run `npx @openuidev/cli@latest generate-api-key` yourself, in the background or with a time limit over 5 minutes, and tell the user to approve the Thesys sign-in tab it opens. It's ready only when `npm run build` passes and one chat message gets a reply.
+Built for the [Burn The Chat](https://www.burnthechat.com) buildathon (Application track) with [OpenUI](https://www.openui.com) and [Monid](https://monid.ai).
 
-## Setup
+**Live app:** https://dropboard-inky.vercel.app
 
-The CLI writes `.env` for you. If you cloned the generated project elsewhere,
-run `pnpm generate:apiKey` to mint `THESYS_API_KEY`, then add `DEMO_USER_ID`
-and `APP_ID`. All backends use `THESYS_API_KEY`; no `OPENAI_API_KEY` is needed.
+---
 
-## Getting Started
+## What it does
 
-Install dependencies, then run the development server:
+Ask anything — *"what's actually free this week?"*, *"is that new giveaway a trap?"*, *"what ends in the next 48 hours?"* — and the answer streams in as native UI, built live per question:
 
-Use Node.js 24 for the Vercel Eve scaffold.
+- **Campaign cards** — exchange, verdict (`do-it` / `maybe` / `skip` / `unverified`), reward, live countdown to deadline, red flags pulled from the fine print, link to the official post.
+- **Sentence-level proof** — every load-bearing claim gets an EvidencePanel: the exact sentence from the official post, quoted verbatim and highlighted, so you can check the AI in one tap instead of trusting it.
+- **Crowd-signal meter** — what X actually says about the campaign, quantified: posts found, % negative (scam complaints, missing rewards, hidden volume requirements), powered by Monid pay-per-call X search.
+- **Scan cost meter** — because Monid prices every call upfront, the app shows exactly what the crowd research cost, live in the answer. The pricing model *is* a UI feature.
+- **Do-it checklists** — the concrete steps as tappable checkboxes, persisted in the browser, so reading becomes doing.
 
-```bash
-pnpm install
-pnpm dev
+## How it works
+
+```
+Binance / Bitget / KuCoin announcement APIs ──┐
+                                              ├─→ feed layer (TS, server-side)
+                                              │   scans, classifies, dedupes
+                                              ↓
+user question ──→ OpenUI agent ──→ tools ──→ read each post's full text
+                    (LangGraph)       ├────→ crowd_signal via Monid X search
+                                      ↓
+                          judge: free? volume trap? region-locked?
+                                      ↓
+              model streams OpenUI Lang ──→ renderer draws cards/panels/gauges
+                                              as tokens arrive
 ```
 
-For an npm project, use `npm install` and `npm run dev` instead.
+The agent never writes a verdict it didn't read the post for. Posts it can't read (KuCoin geo-blocks cloud IPs, honestly) degrade to `unverified` instead of a hallucinated judgment.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Monid usage — the second witness
 
-You can start editing the page by modifying `src/app/api/chat/route.ts` and improving your agent
-by adding system prompts or tools. A LangGraph scaffold puts the implementation in
-`src/agent.ts` instead.
+Official documents tell you what a campaign *claims*. The crowd tells you what it *is*. Dropboard calls Monid's X search (`scrapecreators /twitter/search-posts`) when judging a campaign, quantifies negative sentiment, and renders it into the card — plus the exact cost of the query, since Monid returns pricing per call. Scam campaigns get exposed by their replies faster than by any documentation.
 
-## Intelligent UI answers
+## Stack
 
-`src/lib/library.ts` re-exports `library` and `promptOptions` from
-`@openuidev/intelligent-ui-library` (pinned to `0.0.2`). Answers start with `Col` and
-use components such as `Title`, `Text`, `Table`, `Chart` and `Form`.
+- **OpenUI** — LangGraph agent, `defineComponent` component library extension (5 custom components), streaming generative UI, free-tier model
+- **Monid** — pay-per-call X crowd-signal data
+- **Next.js 15 / TypeScript** on Vercel
+- Exchange feeds reverse-engineered from [airdrop-scout](https://github.com/Afar88/airdrop-scout) (same author — pipeline proven in production)
 
-`pnpm generate` runs `openui generate src/lib/library.ts --spec --out src/generated/spec.json`.
-It runs automatically before `pnpm dev`. After changing the library or prompt options,
-run it before `pnpm build` too. The checked-in spec supplies the library and prompt
-options separately to `generateSystemPrompt({ cloud: true, library, promptOptions })` in every backend.
-To add rules, extend the exported `promptOptions` and spread the library's
-`additionalRules`; keep its default `examples`.
-
-The chat still uses `AgentInterface`, adapters, theming and styles from
-`@openuidev/react-ui`. The new library's `ThemeProvider` wraps the chat and receives
-the same `mode`, so answers follow both the system preference and the footer's
-light/dark toggle. Previously saved answers using old component names cannot render
-with this library; start a new chat.
-
-## Deploy
-
-From the project directory, deploy a preview with the pinned OpenUI CLI:
+## Run it
 
 ```bash
-pnpm run deploy
-pnpm run deploy -- --prod
+npm install
+# .env needs: THESYS_API_KEY (OpenUI Gateway), MONID_API_KEY (monid.ai)
+npm run dev
 ```
 
-When the project uses npm, replace `pnpm run` with `npm run` in both commands. The command deploys
-to Vercel. Allowlisted keys from `.env` / `.env.local` (including `THESYS_API_KEY`) are
-passed to that deployment unless you use `--skip-env`. Persist them on the Vercel project for later
-deploys.
+## Repo layout
 
-## Framework deployments
-
-The Vercel AI SDK scaffold is a standard Next.js app: `streamText()` owns the
-agent loop and UIMessage stream, so the whole project can be deployed to Vercel.
-
-LangGraph is the default backend. LangGraph and Vercel AI SDK use OpenUI Cloud
-Chat Completions and execute application tools inside the framework. These
-starters do not attach Responses-only provider tools.
-
-## Tools
-
-- `get_weather`: current weather from Open-Meteo, the example to copy for your own tools. Every
-  backend ships it.
-- `web_search` and `image_search`: web and image search through the
-  [OpenUI Gateway Search API](https://www.openui.com/docs/gateway/api/web-search), from
-  `openui.search.tools()` in `@openuidev/server`. The LangGraph and Vercel AI SDK backends ship
-  them. Searches use credits, also with BYOK.
-
-`src/lib/tools/` holds `get_weather`'s code; the LangGraph agent, the Vercel AI SDK route and the
-Eve `agent/tools/` folder wrap it.
-
-## Conversation storage
-
-The browser creates and reads conversations through `useOpenuiCloudStorage()`
-with a short-lived token from `/api/frontend-token`. The chat route checks the
-thread is this user's, then loads its earlier turns with
-`openui.langgraph.conversations.items.list` from `@openuidev/server`: only the
-browser's last message, the new question, is used. The LangGraph `afterAgent`
-middleware saves the complete new turn with `items.create` once after a
-successful run: user message, assistant messages, tool calls, and tool results.
-Persistence finishes before the stream ends; failed or stopped runs are not
-persisted.
-
-The model route sends the loaded history to stateless Chat Completions. The
-browser storage adapter does not write messages, so turns are not saved twice.
-Vercel AI SDK and Eve use their own generation paths; this LangGraph persistence
-hook does not apply to those overlays.
-
-Add a LangGraph checkpointer only for graph-specific durable state, interrupts,
-or resumable runs.
-
-## Switching Models
-
-Use the model switcher in the chat header to choose a model for new messages. The starter keeps a
-hardcoded model list in `src/lib/models.tsx`, a curated subset of the
-[OpenUI Gateway models page](https://www.openui.com/cloud/gateway/models), and sends the selected
-`provider/model` id to `/api/chat`, which validates it against the same list. The list starts with
-the free Gemini models (marked with a `Free` badge; Gemini 4 Hydrogen is the default), followed by OpenAI, Anthropic, and Google
-models. Edit the list to add or remove models.
-
-The built-in model ids are available on [models.dev's OpenRouter provider
-list](https://models.dev/providers/openrouter/).
-
-## SDK packages
-
-- `@openuidev/lang-core` — `generateSystemPrompt({ cloud: true })` used by the
-  `/api/chat` route.
-- `@openuidev/intelligent-ui-library` — the answer components, prompt options and answer theme.
-- `@openuidev/react-ui` — the chat UI runtime
-  (`AgentInterface`, `fetchLLM`, `ModelSwitcher`, storage/stream contracts).
-
-A devtools widget is available automatically in development.
-
-## Learn More
-
-To learn more about OpenUI, take a look at the following resources:
-
-- [OpenUI Documentation](https://openui.com/docs) - learn about OpenUI features and API.
-- [OpenUI GitHub repository](https://github.com/thesysdev/openui) - your feedback and contributions are welcome!
+- `src/agent.ts` — the agent: tools + instructions + system prompt
+- `src/lib/feeds/` — Binance/Bitget/KuCoin announcement scanners (typed TS port)
+- `src/lib/monid.ts` — Monid crowd-signal integration (verified against the live API)
+- `src/lib/library.ts` — OpenUI component library extension: CampaignCard, EvidencePanel, CrowdGauge, DoChecklist, ScanCostMeter
+- `src/components/scout/` — the five custom components' renderers
