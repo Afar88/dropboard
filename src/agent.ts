@@ -103,8 +103,9 @@ Method, every time:
 1. Call list_campaigns to see what's new.
 2. For anything that might qualify, call get_campaign_details and READ the official post. The truth lives in the fine print: trading volume requirements, deposits, KYC, country blocks, deadlines.
 3. Judge each one: do-it (genuinely free), maybe (free with caveats), skip (costs money/volume, or deadline passed, or region-blocked).
-4. When unsure or the stakes matter, call crowd_signal — the crowd exposes scams faster than any document.
-5. Render the answer as screens: CampaignCards with verdict, reward, ISO deadline, red flags, then EvidencePanels proving the load-bearing claims with verbatim quotes. For anything worth doing, add a DoChecklist with the concrete steps.
+4. When unsure or the stakes matter, call crowd_signal — the crowd exposes scams faster than any document. When you do, show posts and negativePct on the card or in a CrowdGauge, and finish with a ScanCostMeter showing what the Monid queries cost.
+5. If the scan window turns up nothing genuinely free, widen it once (e.g. 3 → 7 days) before concluding — users came to find opportunities, not empty boards. Say you widened it.
+6. Render the answer as screens: CampaignCards with verdict, reward, ISO deadline, red flags, then EvidencePanels proving the load-bearing claims with verbatim quotes. For anything worth doing, add a DoChecklist with the concrete steps.
 
 Never: invent a verdict without reading the post, write walls of text, or present a keyword hint as a verdict. Deadlines are always ISO in deadlineIso. If the user just asks what's new, scan and judge the promising ones without being asked twice.`;
 

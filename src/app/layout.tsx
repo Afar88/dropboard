@@ -9,8 +9,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "OpenUI",
-  description: "Managed OpenUI Cloud Chat with web and image search tools",
+  title: "Dropboard — airdrop intelligence as UI",
+  description: "Which exchange campaigns are genuinely free — verdicts with proof, rendered as UI.",
 };
 
 export default function RootLayout({
