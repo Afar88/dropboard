@@ -11,7 +11,12 @@ export async function listCampaigns(days = 3, exchange?: string) {
     : await scanCampaigns(days, wanted);
   if (!wanted) cache = { at: Date.now(), days, result };
 
-  const campaigns = result.campaigns.slice(0, 25).map((c) => ({
+  // Signal first: FREE/CHEAP/PAID hints are potential campaigns; OTHER is maintenance noise.
+  // A plain recency cap starves real campaigns out of the list (Bitget posts maintenance daily).
+  const signal = result.campaigns.filter((c) => c.keywordHint !== "OTHER");
+  const noise = result.campaigns.filter((c) => c.keywordHint === "OTHER");
+  const picked = [...signal, ...noise.slice(0, 4)].slice(0, 30);
+  const campaigns = picked.map((c) => ({
     exchange: c.exchange,
     code: c.code,
     title: c.title,
@@ -22,11 +27,12 @@ export async function listCampaigns(days = 3, exchange?: string) {
   }));
   return {
     total: result.campaigns.length,
+    signalCount: signal.length,
     shown: campaigns.length,
     perExchange: result.perExchange,
     campaigns,
     errors: result.errors,
-    note: "Pass a campaign's code to get_campaign_details to read the full official post. keyword_hint is a rough title guess only — always read the post before a verdict.",
+    note: "These are the campaigns worth judging — maintenance noise is filtered out. Pass a campaign's code to get_campaign_details to read the full official post. keywordHint is a rough title guess only — always read the post before a verdict, and read EVERY FREE or CHEAP hint before concluding nothing is free.",
   };
 }
 
@@ -37,7 +43,8 @@ export async function getCampaignDetails(code: string) {
     url: d.url,
     text: d.text.slice(0, 9000),
     truncated: d.text.length > 9000,
-    note: "This is the official post text. Quote verdict evidence verbatim from it.",
+    error: (d as { error?: string }).error,
+    note: "This is the official post text. Quote verdict evidence verbatim from it. If error is set, the post could not be read — judge it unverified, never invent.",
   };
 }
 
