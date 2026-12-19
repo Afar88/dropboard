@@ -6,9 +6,18 @@ Crypto exchanges bury genuinely-free campaigns under trading-volume traps, depos
 
 Built for the [Burn The Chat](https://www.burnthechat.com) buildathon (Application track) with [OpenUI](https://www.openui.com) and [Monid](https://monid.ai).
 
-**Live app:** https://dropboard-inky.vercel.app
+| | |
+|---|---|
+| **Live app** | https://dropboard-inky.vercel.app |
+| **Demo video** (79s) | https://youtu.be/SoQI04T5XME |
+| **Buildathon entry** | [burnthechat.com leaderboard](https://www.burnthechat.com/leaderboard/?project=cf9ca0bf-f894-433e-8791-234281cf09fd) |
+| **Announcement post** | [x.com/aviehub](https://x.com/aviehub/status/2134287676413288846) |
 
 ---
+
+![Trap check: SKIP verdict with crowd signal and sentence-level proof](docs/shot-trap-small.png)
+
+*A giveaway-style campaign judged honestly: not free (100 MON lock-up), red flags from the fine print, crowd signal meter, and the exact sentences from the official post as proof — tap to verify, never trust.*
 
 ## What it does
 
@@ -19,6 +28,8 @@ Ask anything — *"what's actually free this week?"*, *"is that new giveaway a t
 - **Crowd-signal meter** — what X actually says about the campaign, quantified: posts found, % negative (scam complaints, missing rewards, hidden volume requirements), powered by Monid pay-per-call X search.
 - **Scan cost meter** — because Monid prices every call upfront, the app shows exactly what the crowd research cost, live in the answer. The pricing model *is* a UI feature.
 - **Do-it checklists** — the concrete steps as tappable checkboxes, persisted in the browser, so reading becomes doing.
+
+![A genuinely-free campaign rendered as a do-it card](docs/shot-doit-small.png)
 
 ## How it works
 
