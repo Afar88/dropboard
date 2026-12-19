@@ -60,13 +60,26 @@ Official documents tell you what a campaign *claims*. The crowd tells you what i
 - **Next.js 15 / TypeScript** on Vercel
 - Exchange feeds reverse-engineered from [airdrop-scout](https://github.com/Afar88/airdrop-scout) (same author — pipeline proven in production)
 
-## Run it
+## Judge it in 2 minutes
+
+No setup needed — the app is live:
+
+1. Open **https://dropboard-inky.vercel.app**
+2. Ask: ***"what's actually free this week?"*** — watch the scan run (45+ campaigns across Binance/Bitget/KuCoin) and the answer build itself as verdict cards, not text
+3. Tap any **proof panel** — the exact sentence from the official post, verbatim. That's the feature: check the AI in one tap
+4. Then ask: ***"check the Word of the Day campaign — is it genuinely free?"*** — a `do-it` verdict with crowd signal via Monid and a checklist you can actually check off
+
+Things worth noticing: the countdowns tick live, red flags come from the fine print (not the title), unverifiable posts say `unverified` instead of a hallucinated verdict, and the scan cost renders in the interface because Monid prices every call.
+
+## Run it locally
 
 ```bash
 npm install
-# .env needs: THESYS_API_KEY (OpenUI Gateway), MONID_API_KEY (monid.ai)
+# .env needs: THESYS_API_KEY (OpenUI Gateway — free tier works), MONID_API_KEY (monid.ai)
 npm run dev
 ```
+
+Open http://localhost:3000 and ask the same questions. Without a `MONID_API_KEY` the crowd-signal meter degrades gracefully — everything else works.
 
 ## Repo layout
 
